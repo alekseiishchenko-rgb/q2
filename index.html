@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synchronize — Фокусы Q2 2026</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #13161f;
+    --surface2: #1a1d27;
+    --border: #1e2130;
+    --border2: #2a2d3a;
+    --text: #e2e8f0;
+    --muted: #6b7280;
+    --accent: #6366f1;
+    --green: #10b981;
+    --orange: #f59e0b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: 52px 80px 80px;
+  }
+
+  .slide.active { display: flex; }
+
+  /* ── Title slide ── */
+  .slide-title {
+    justify-content: center;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+  }
+
+  .slide-title h1 {
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: -2px;
+    line-height: 1;
+    color: #fff;
+    margin-bottom: 32px;
+  }
+
+  .slide-title .sub {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .slide-title .sub span {
+    display: inline-block;
+    padding: 2px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 3px 2px;
+  }
+
+  /* ── Department slide ── */
+  .slide-header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .dept-name {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    color: #fff;
+  }
+
+  .dept-tag {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 3px 9px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--muted);
+  }
+
+  .kpi-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-shrink: 0;
+  }
+
+  .kpi {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 10px 18px;
+  }
+
+  .kpi-val {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .kpi-lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .col-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  .col-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .col-label.current { color: var(--orange); }
+  .col-label.q2 { color: var(--green); }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 8px;
+  }
+
+  .dot-c { background: var(--orange); }
+  .dot-q { background: var(--green); }
+
+  /* ── Navigation ── */
+  .nav {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+
+  .nav-btn:hover { background: var(--border); }
+
+  .dots {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .dot-nav {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border2);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+  }
+
+  .dot-nav.on {
+    background: var(--accent);
+    transform: scale(1.4);
+  }
+
+  .counter {
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 36px;
+    text-align: center;
+  }
+
+  /* ── Side nav ── */
+  .sidenav {
+    position: fixed;
+    right: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 100;
+  }
+
+  .sn-item {
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 4px;
+    text-align: right;
+    transition: color 0.15s, background 0.15s;
+    white-space: nowrap;
+  }
+
+  .sn-item.on {
+    color: var(--text);
+    background: var(--surface2);
+  }
+
+  .sn-item:hover:not(.on) { color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- Slide 0: Title -->
+<div class="slide slide-title active" data-i="0">
+  <div class="eyebrow">Synchronize · Продвижение · Q2 2026</div>
+  <h1>Фокусы<br>и проблематика</h1>
+  <div class="sub">
+    <span>Performance</span>
+    <span>Influence</span>
+    <span>SMM</span>
+    <span>Growth</span>
+    <span>SEO</span>
+    <span>Mobile</span>
+  </div>
+</div>
+
+<!-- Slide 1: Performance -->
+<div class="slide" data-i="1">
+  <div class="slide-header">
+    <div class="dept-name">Performance</div>
+    <div class="dept-tag">Продвижение</div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-val">75%</div>
+      <div class="kpi-lbl">выполнение плана КСИ</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">70%</div>
+      <div class="kpi-lbl">выполнение плана b2c</div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="col-block">
+      <div class="col-label current">Текущая ситуация</div>
+      <div class="item"><div class="dot dot-c"></div><span>Сильная просадка бренда</span></div>
+      <div class="item"><div class="dot dot-c"></div><span>Не попадание в планируемые объемы в non-brand</span></div>
+      <div class="item"><div class="dot dot-c"></div><span>Структура команды без возможности взрывного роста</span></div>
+    </div>
+    <div class="col-block">
+      <div class="col-label q2">Фокусы Q2</div>
+      <div class="item"><div class="dot dot-q"></div><span>Мобильный трафик</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Пересбор команды</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Масштабирование обучения агентов для работы с НЧ ключами, объявлениями и креативами</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Фокус на работу через механики, а не прямые продажи</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Тест «эскапизма» как точки входа новой аудитории</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 2: Influence -->
+<div class="slide" data-i="2">
+  <div class="slide-header">
+    <div class="dept-name">Influence</div>
+    <div class="dept-tag">Продвижение</div>
+  </div>
+  <div class="two-col">
+    <div class="col-block">
+      <div class="col-label current">Текущая ситуация</div>
+      <div class="item"><div class="dot dot-c"></div><span>Перевыполнение планов в больших курсах</span></div>
+      <div class="item"><div class="dot dot-c"></div><span>Отсутствие арсенала работающих механик для b2c</span></div>
+    </div>
+    <div class="col-block">
+      <div class="col-label q2">Фокусы Q2</div>
+      <div class="item"><div class="dot dot-q"></div><span>Запуск и масштабирование амбассадорки</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Увеличение скорости поиска через готового агента — возможности больше размещать текущей командой</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Возвращение в каналы низкого CPV</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 3: SMM -->
+<div class="slide" data-i="3">
+  <div class="slide-header">
+    <div class="dept-name">SMM</div>
+    <div class="dept-tag">Продвижение</div>
+  </div>
+  <div class="two-col">
+    <div class="col-block">
+      <div class="col-label current">Текущая ситуация</div>
+      <div class="item"><div class="dot dot-c"></div><span>Перенасыщенная людьми команда</span></div>
+      <div class="item"><div class="dot dot-c"></div><span>Попадание в планы по охватам в Q1</span></div>
+      <div class="item"><div class="dot dot-c"></div><span>Планомерное падение Telegram-канала по метрикам первой и второй части воронки</span></div>
+    </div>
+    <div class="col-block">
+      <div class="col-label q2">Фокусы Q2</div>
+      <div class="item"><div class="dot dot-q"></div><span>Ускорение работы текущей команды кратно или пересбор</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Выход на более агрессивные планы по росту охватов за счет добавления новых каналов</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Продуктовая работа над воронками и офферами внутри канала</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 4: Growth -->
+<div class="slide" data-i="4">
+  <div class="slide-header">
+    <div class="dept-name">Growth</div>
+    <div class="dept-tag">Продвижение</div>
+  </div>
+  <div class="two-col">
+    <div class="col-block">
+      <div class="col-label current">Текущая ситуация</div>
+      <div class="item"><div class="dot dot-c"></div><span>Полное обновление действующих лиц внутри</span></div>
+      <div class="item"><div class="dot dot-c"></div><span>Отсутствие глобальных «выигранных» механик</span></div>
+    </div>
+    <div class="col-block">
+      <div class="col-label q2">Фокусы Q2</div>
+      <div class="item"><div class="dot dot-q"></div><span>Поддерживание эффективности лидвебов старой матрицы</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Разработка механики продаж для ситуативных лидвебов</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Фокус на масштабирование механики ДОДа и триала</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Перестройка позиционирования продукта b2c</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 5: SEO -->
+<div class="slide" data-i="5">
+  <div class="slide-header">
+    <div class="dept-name">SEO</div>
+    <div class="dept-tag">Продвижение</div>
+  </div>
+  <div class="two-col">
+    <div class="col-block">
+      <div class="col-label current">Текущая ситуация</div>
+      <div class="item"><div class="dot dot-c"></div><span>Запустили первую версию блога</span></div>
+      <div class="item"><div class="dot dot-c"></div><span>Обновили всю внутреннюю техническую часть сайта</span></div>
+    </div>
+    <div class="col-block">
+      <div class="col-label q2">Фокусы Q2</div>
+      <div class="item"><div class="dot dot-q"></div><span>Укрепить лидирующие позиции в релевантных низкочастотных запросах</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Увеличить видимость по кластерам среднеконкурентных запросов</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Сделать шаблон страниц под SEO информационные запросы (не блог)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 6: Mobile -->
+<div class="slide" data-i="6">
+  <div class="slide-header">
+    <div class="dept-name">Mobile</div>
+    <div class="dept-tag">Продвижение</div>
+  </div>
+  <div class="two-col">
+    <div class="col-block">
+      <div class="col-label current">Текущая ситуация</div>
+      <div class="item"><div class="dot dot-c"></div><span>Запускаем первый батч выходов в TG и YouTube</span></div>
+      <div class="item"><div class="dot dot-c"></div><span>Запустили директ на минимальном бюджете</span></div>
+    </div>
+    <div class="col-block">
+      <div class="col-label q2">Фокусы Q2</div>
+      <div class="item"><div class="dot dot-q"></div><span>Сбор эффективности первого касания</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Выработка системной работы дожима и C2-команды внутри приложения</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Внедрение триала в приложение</span></div>
+      <div class="item"><div class="dot dot-q"></div><span>Масштабирование каналов</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom nav -->
+<div class="nav">
+  <button class="nav-btn" onclick="go(-1)">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <div class="counter" id="counter">1 / 7</div>
+  <button class="nav-btn" onclick="go(1)">&#8594;</button>
+</div>
+
+<!-- Side nav -->
+<div class="sidenav" id="sidenav"></div>
+
+<script>
+const LABELS = ['Intro', 'Performance', 'Influence', 'SMM', 'Growth', 'SEO', 'Mobile'];
+const slides = Array.from(document.querySelectorAll('.slide'));
+let cur = 0;
+
+const dotsEl   = document.getElementById('dots');
+const counterEl = document.getElementById('counter');
+const sidenavEl = document.getElementById('sidenav');
+
+LABELS.forEach((label, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot-nav' + (i === 0 ? ' on' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+
+  const s = document.createElement('div');
+  s.className = 'sn-item' + (i === 0 ? ' on' : '');
+  s.textContent = label;
+  s.onclick = () => goTo(i);
+  sidenavEl.appendChild(s);
+});
+
+function goTo(n) {
+  slides[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('on');
+  sidenavEl.children[cur].classList.remove('on');
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  slides[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('on');
+  sidenavEl.children[cur].classList.add('on');
+  counterEl.textContent = (cur + 1) + ' / ' + slides.length;
+}
+
+function go(d) { goTo(cur + d); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+});
+
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+document.addEventListener('touchend',   e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+});
+</script>
+</body>
+</html>
